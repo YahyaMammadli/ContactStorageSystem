@@ -1,13 +1,31 @@
-﻿using CContact;
+using CContact;
 using System.Text.Json;
 
 namespace CContactStorageSystem
 {
-    class ContactStorage
+
+
+
+
+    interface ILoger
+    {
+        void Log(string message);
+    }
+
+
+
+    class ContactStorage : ILoger
     {
         private List<Contact> contacts;
         private string dataFilePath;
         private string logFilePath;
+
+
+
+
+
+        
+
 
         public ContactStorage()
         {
@@ -28,19 +46,19 @@ namespace CContactStorageSystem
                 if (loadedContacts != null)
                 {
                     contacts = loadedContacts;
-                    Log($"Loaded {contacts.Count} contacts from file");
+                    ((ILoger)this).Log($"Loaded {contacts.Count} contacts from file");
                 }
 
                 else
                 {
                     contacts = new List<Contact>();
-                    Log("File was empty or corrupted! Created empty list");
+                    ((ILoger)this).Log("File was empty or corrupted! Created empty list");
                 }
             }
 
             else
             {
-                Log("File not found! Created empty list");
+                ((ILoger)this).Log("File not found! Created empty list");
             }
         }
 
@@ -52,7 +70,7 @@ namespace CContactStorageSystem
             string json = JsonSerializer.Serialize(contacts, options);
             File.WriteAllText(dataFilePath, json);
 
-            Log($"Saved {contacts.Count} contacts to file");
+            ((ILoger)this).Log($"Saved {contacts.Count} contacts to file");
             Console.Write("Data saved successfully!\n");
         }
 
@@ -112,7 +130,7 @@ namespace CContactStorageSystem
 
             contacts.Add(newContact);
 
-            Log($"Added contact: {name}");
+            ((ILoger)this).Log($"Added contact: {name}");
 
             Console.Write("Contact added successfully!\n");
 
@@ -149,7 +167,7 @@ namespace CContactStorageSystem
             
             Console.Write($"Total contacts: {contacts.Count}\n");
 
-            Log($"Displayed all contacts (total: {contacts.Count})");
+            ((ILoger)this).Log($"Displayed all contacts (total: {contacts.Count})");
         }
 
         public void SearchContact()
@@ -180,7 +198,7 @@ namespace CContactStorageSystem
                 Console.Write(contact.ToString() + "\n");
             }
 
-            Log($"Search performed for '{searchName}', found {foundContacts.Count} contacts");
+            ((ILoger)this).Log($"Search performed for '{searchName}', found {foundContacts.Count} contacts");
 
 
 
@@ -190,16 +208,12 @@ namespace CContactStorageSystem
 
         }
 
-        private void Log(string message)
+        void ILoger.Log(string message)
         {
             string logMessage = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} - {message}";
 
             File.AppendAllText(logFilePath, logMessage + "\n");
- 
-        
         }
-
-
     }
 
 
